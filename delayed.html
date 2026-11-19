@@ -206,12 +206,16 @@ details#ted-tr{margin-top:18px}details#ted-tr summary{cursor:pointer;font-weight
 <div class="card"><h2>SECOND CAMERA (IPHONE) - TEST</h2>
 <label class="l">RECORD A SECOND ANGLE WITH THE PAIRED IPHONE (ALL MODES, DIRECT PAIRING)</label>
 <div class="seg" id="s-c2"><button data-v="1">ON</button><button data-v="0">OFF</button></div>
+<label class="l">WHAT THE TABLET SHOWS AND RECORDS</label>
+<div class="seg" id="s-c2m"><button data-v="0">BOTH SIDE BY SIDE</button><button data-v="1">IPHONE ONLY</button></div>
+<div id="c2sync">
 <label class="l">AUTOMATIC SYNCHRONISATION</label>
 <div class="seg" id="s-c2a"><button data-v="1">ON</button><button data-v="0">OFF</button></div>
 <label class="l">FINE TUNING (MS) - MINUS = THE IPHONE PICTURE IS DELAYED MORE</label>
 <div class="row"><input type="range" id="r-c2o" min="-300" max="300" step="10" data-ns="1"><b id="o-c2o" style="min-width:90px;text-align:right">0 MS</b></div>
+</div>
 <p class="muted" id="c2stat" style="margin:10px 0 0">OFF</p>
-<p class="muted" style="margin:6px 0 0">BOTH ANGLES ARE RECORDED INTO ONE VIDEO, SIDE BY SIDE (LEFT TABLET, RIGHT IPHONE). PAIR THE IPHONE FIRST ON THE REMOTE TAB. THE IPHONE MUST KEEP ITS SCREEN ON.</p>
+<p class="muted" style="margin:6px 0 0">BOTH SIDE BY SIDE: BOTH ANGLES ARE RECORDED INTO ONE VIDEO (LEFT TABLET, RIGHT IPHONE). IPHONE ONLY: THE TABLET SHOWS AND RECORDS (ALSO THE CLIPS) ONLY THE PICTURE FROM THE IPHONE. CHANGE IT BEFORE PRESSING START. PAIR THE IPHONE FIRST ON THE REMOTE TAB. THE IPHONE MUST KEEP ITS SCREEN ON.</p>
 </div>
 <div class="card tmcard"><h2>TEAM STORAGE</h2>
 <p class="muted" style="margin:0 0 8px">UP TO 3 TEAMS, EACH WITH MAX. 25 NAMES. THE TEAM AND THE NAMES ARE CHOSEN IN DELAYED VIDEO → START.</p>
@@ -249,7 +253,7 @@ details#ted-tr{margin-top:18px}details#ted-tr summary{cursor:pointer;font-weight
 </div>
 </section>
 <div id="sys" class="muted" style="margin-top:16px;text-align:center"></div>
-<footer class="cp">© 2026 Pavel Starý. All rights reserved. Copying and distribution without permission is prohibited. <b style="white-space:nowrap">· v31</b></footer>
+<footer class="cp">© 2026 Pavel Starý. All rights reserved. Copying and distribution without permission is prohibited. <b style="white-space:nowrap">· v32</b></footer>
 </main>
 
 <div id="proj"><div id="grid"></div>
@@ -2592,7 +2596,7 @@ var BASE=new URLSearchParams(location.search).get("srv")||"https://ntfy.sh/";
 var ID=Math.random().toString(36).slice(2,10);
 function rnd(n){var a="abcdefghjkmnpqrstuvwxyz23456789",s="";for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
-var CFG={m1max:10,mode:2,ldelay:5,back:3,zoom:1,n:2,save:1,who:"ALL",delay:3,len:5,max:5,speed:50,blend:1,mirror:1,tap:1,draw:1,cam:"user",res:720,fps:30,tm:-1,tml:0};
+var CFG={c2m:0,m1max:10,mode:2,ldelay:5,back:3,zoom:1,n:2,save:1,who:"ALL",delay:3,len:5,max:5,speed:50,blend:1,mirror:1,tap:1,draw:1,cam:"user",res:720,fps:30,tm:-1,tml:0};
 try{Object.assign(CFG,JSON.parse(ls("vadv-cfg")||"{}"))}catch(e){}
 if(!(CFG.speed>=10))CFG.speed=50;if(!(CFG.mode>=1&&CFG.mode<=3))CFG.mode=2;if(!(CFG.zoom>=1))CFG.zoom=1;if(!(CFG.n>=1&&CFG.n<=14))CFG.n=2;if(!(CFG.tm>=-1&&CFG.tm<3))CFG.tm=-1;
 function saveCfg(){ls("vadv-cfg",JSON.stringify(CFG))}
@@ -2620,16 +2624,16 @@ function seg(id,key,conv){var g=$(id);function paint(){[].forEach.call(g.childre
 function rng(id,key,out,fmt){var r=$(id);r.value=CFG[key];function u(){$(out).textContent=fmt(r.value)}u();r.addEventListener("input",function(){CFG[key]=+r.value;u();saveCfg();afterCfg(key)})}
 var num=function(v){return +v};
 seg("s-n","n",num);seg("s-mode","mode",num);seg("s-save","save",num);seg("s-blend","blend",num);var segMirror=seg("s-mirror","mirror",num);seg("s-tap","tap",num);
-seg("s-cam","cam");seg("s-c2","c2",num);seg("s-c2a","c2a",num);rng("r-c2o","c2o","o-c2o",function(v){return(+v>0?"+":"")+v+" MS"});var segDraw=seg("s-draw","draw",num);seg("s-res","res",num);seg("s-fps","fps",num);
+seg("s-cam","cam");seg("s-c2","c2",num);seg("s-c2m","c2m",num);seg("s-c2a","c2a",num);rng("r-c2o","c2o","o-c2o",function(v){return(+v>0?"+":"")+v+" MS"});var segDraw=seg("s-draw","draw",num);seg("s-res","res",num);seg("s-fps","fps",num);
 var segSpeed=seg("s-speed","speed",num);
 rng("r-delay","delay","o-delay",function(v){return v+" S"});rng("r-len","len","o-len",function(v){return v+" S"});rng("r-ldelay","ldelay","o-ldelay",function(v){return v+" S"});rng("r-back","back","o-back",function(v){return v+" S"});rng("r-zoom","zoom","o-zoom",fz);
 (function(){var h="",o="";for(var s=10;s<=100;s+=10){h+='<button data-v="'+s+'">'+s+'%</button>';o+=''}$("s-speed").innerHTML=h;segSpeed.repaint();$("psp").value=CFG.speed;$("psv").textContent=CFG.speed+"%"})();
 function setSpeed(v){v=Math.max(10,Math.min(100,Math.round(v/10)*10));CFG.speed=v;saveCfg();segSpeed.repaint();afterCfg("speed")}
 $("psp").addEventListener("input",function(){setSpeed(+this.value)});$("psm").onclick=function(){setSpeed(CFG.speed-10)};$("psq").onclick=function(){setSpeed(CFG.speed+10)};
-function afterCfg(k){if(k==="c2"){c2Toggle()}if(k==="c2a"||k==="c2o")c2Msg();if(k==="draw")drwChanged();if(k==="n"||k==="save")uiSave();if(k==="n"||k==="mode")drawQR();if(k==="mode")applyMode();if(k==="zoom")applyZoom();
+function afterCfg(k){if(k==="c2"){c2Toggle()}if(k==="c2m"){c2Apply()}if(k==="c2a"||k==="c2o")c2Msg();if(k==="draw")drwChanged();if(k==="n"||k==="save")uiSave();if(k==="n"||k==="mode")drawQR();if(k==="mode")applyMode();if(k==="zoom")applyZoom();
   if(k==="cam"){CFG.mirror=CFG.cam==="user"?1:0;saveCfg();segMirror.repaint()}
   if(k==="speed"){$("psp").value=CFG.speed;$("psv").textContent=CFG.speed+"%"}
-  if(running){tiles.forEach(function(t){applyRate(t);setBlend(t);t.el.classList.toggle("mir",!!CFG.mirror)});info()}
+  if(running){tiles.forEach(function(t){applyRate(t);setBlend(t);t.el.classList.toggle("mir",MI())});info()}
   if(k==="n"||k==="delay"||k==="len"||k==="mode"||k==="back")sendCfg()}
 
 function whoList(){return CFG.who==="ALL"?null:String(CFG.who).split(",").map(Number).filter(function(i){return i<N()})}
@@ -2757,7 +2761,7 @@ var relayOK=false,remoteTs=0,offRdy="CHECKING";
 (function(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol)){offRdy="NOT READY";return}
   var pg=location.pathname.split("/").pop()||"delayed.html";
   navigator.serviceWorker.register("delayed-sw.js?page="+encodeURIComponent(pg)).then(function(){return navigator.serviceWorker.ready}).then(function(){return caches.keys()}).then(function(k){offRdy=k.some(function(n){return n.indexOf("echocoach-")===0})?"READY":"NOT READY"}).catch(function(){offRdy="NOT READY"})})();
-function diag(){var e=mainChan&&mainChan.err?" ("+mainChan.err+")":"";$("rrelay").textContent="VERSION 31 · CONNECTION TO THE RELAY: "+(relayOK?"ONLINE":"OFFLINE")+e+" · OFFLINE MODE: "+offRdy;
+function diag(){var e=mainChan&&mainChan.err?" ("+mainChan.err+")":"";$("rrelay").textContent="VERSION 32 · CONNECTION TO THE RELAY: "+(relayOK?"ONLINE":"OFFLINE")+e+" · OFFLINE MODE: "+offRdy;
   $("rstat2").textContent=remoteTs?"IPHONE CONNECTED - LAST SIGNAL "+Math.round((Date.now()-remoteTs)/1000)+" S AGO":"NO IPHONE CONNECTED YET."}
 function handleMain(m){
   if(m.t==="hello"){remoteSeen=true;remoteTs=Date.now();if(running||document.visibilityState==="visible")sendCfg();if(running)info();diag();c2Req()}
@@ -2925,7 +2929,8 @@ function drwActive(){return !!CFG.draw&&(DRW.s.length>0||(C2.use&&DRW.r.length>0
 function DL(){return DRW.ed==="i"&&C2.use?DRW.r:DRW.s}
 function MI(){return !!CFG.mirror&&!C2.use}
 function drwSrc(){return DRW.ed==="i"&&C2.use&&C2.rv&&C2.rv.srcObject?C2.rv.srcObject:stream}
-function drwBoth(x,r){var hw=r.w/2;[[C2.lv,DRW.s],[C2.rv,DRW.r]].forEach(function(q,i){var v=q[0],a=v&&v.videoWidth?v.videoWidth/v.videoHeight:16/9,w=hw,h=r.h;if(w/h>a)w=h*a;else h=w/a;
+function drwBoth(x,r){if(c2One()){var v1=C2.rv,a1=v1&&v1.videoWidth?v1.videoWidth/v1.videoHeight:16/9,w1=r.w,h1=r.h;if(w1/h1>a1)w1=h1*a1;else h1=w1/a1;drwPaint(x,r.x+(r.w-w1)/2,r.y+(r.h-h1)/2,w1,h1,DRW.r);return}
+  var hw=r.w/2;[[C2.lv,DRW.s],[C2.rv,DRW.r]].forEach(function(q,i){var v=q[0],a=v&&v.videoWidth?v.videoWidth/v.videoHeight:16/9,w=hw,h=r.h;if(w/h>a)w=h*a;else h=w/a;
     drwPaint(x,r.x+i*hw+(hw-w)/2,r.y+(r.h-h)/2,w,h,q[1])})}
 function drwAr(v){return v&&v.videoWidth>0&&v.videoHeight>0?v.videoWidth/v.videoHeight:(vw&&vh?vw/vh:16/9)}
 function drwRect(W,H,v){var ar=drwAr(v),w=W,h=W/ar;if(h>H){h=H;w=H*ar}return{x:(W-w)/2,y:(H-h)/2,w:w,h:h}}
@@ -2953,7 +2958,7 @@ function drwTick(){if(CFG.mode===1)return;var sg=DRW.v+"|"+CFG.draw+"|"+vw+"x"+v
 /* drawing editor on the live picture */
 (function(){var tb=$("dtb"),dc=$("drc"),dx=dc.getContext("2d"),TL=[["pen","✎ PEN"],["l","╱ LINE"],["a","➜ ARROW"],["q","⌒ CURVE"],["qa","⌒➜ CURVED ARROW"],["c","◯ CIRCLE"],["r","▭ RECTANGLE"]],CL=["#ff3b30","#ffd60a","#30d158","#0a84ff","#ffffff","#000000"],WL=[[2,"THIN"],[4,"MEDIUM"],[8,"THICK"]];
   tb.innerHTML='<span id="dcam" hidden><button type="button" data-cam="t">TABLET</button><button type="button" data-cam="i">IPHONE</button><span class="dsp"></span></span>'+TL.map(function(t){return '<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("")+'<span class="dsp"></span>'+CL.map(function(c){return '<button type="button" class="dcol" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join("")+'<span class="dsp"></span>'+WL.map(function(w){return '<button type="button" data-w="'+w[0]+'">'+w[1]+'</button>'}).join("")+'<span class="dsp"></span><label class="dcv">CURVATURE <input type="range" id="dcv" min="-100" max="100" step="5" value="40"></label><span class="dsp"></span><button type="button" data-a="undo">↶ UNDO</button><button type="button" data-a="clr">CLEAR ALL</button><button type="button" class="dgo" data-a="done">DONE</button>';
-  function ui(){$("dcam").hidden=!C2.use;[].forEach.call(tb.querySelectorAll("[data-cam]"),function(b){b.setAttribute("aria-pressed",b.dataset.cam===DRW.ed)});[].forEach.call(tb.querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",b.dataset.t===DRW.tool)});[].forEach.call(tb.querySelectorAll("[data-c]"),function(b){b.classList.toggle("on",b.dataset.c===DRW.col)});[].forEach.call(tb.querySelectorAll("[data-w]"),function(b){b.setAttribute("aria-pressed",+b.dataset.w===DRW.wd)})}
+  function ui(){$("dcam").hidden=!C2.use||c2One();[].forEach.call(tb.querySelectorAll("[data-cam]"),function(b){b.setAttribute("aria-pressed",b.dataset.cam===DRW.ed)});[].forEach.call(tb.querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",b.dataset.t===DRW.tool)});[].forEach.call(tb.querySelectorAll("[data-c]"),function(b){b.classList.toggle("on",b.dataset.c===DRW.col)});[].forEach.call(tb.querySelectorAll("[data-w]"),function(b){b.setAttribute("aria-pressed",+b.dataset.w===DRW.wd)})}
   function size(){var d=window.devicePixelRatio||1,W=dc.clientWidth,H=dc.clientHeight;if(dc.width!==Math.round(W*d)||dc.height!==Math.round(H*d)){dc.width=Math.round(W*d);dc.height=Math.round(H*d)}}
   function paint(){size();dx.clearRect(0,0,dc.width,dc.height);var r=drwRect(dc.width,dc.height,$("drv"));dx.strokeStyle="rgba(255,255,255,.25)";dx.lineWidth=1;dx.strokeRect(r.x,r.y,r.w,r.h);drwPaint(dx,r.x,r.y,r.w,r.h,DL().concat(DRW.cur?[DRW.cur]:[]))}
   function pt(e){var b=dc.getBoundingClientRect(),sx=dc.width/b.width,sy=dc.height/b.height,px=(e.clientX-b.left)*sx,py=(e.clientY-b.top)*sy;if(MI())px=dc.width-px;var r=drwRect(dc.width,dc.height,$("drv"));
@@ -2969,7 +2974,7 @@ function drwTick(){if(CFG.mode===1)return;var sg=DRW.v+"|"+CFG.draw+"|"+vw+"x"+v
     else if(b.dataset.a==="undo"){DL().pop();drwChanged()}else if(b.dataset.a==="clr"){if(DRW.ed==="i"&&C2.use)DRW.r=[];else DRW.s=[];drwChanged()}else if(b.dataset.a==="done"){close();return}
     ui();paint()});
   $("dcv").addEventListener("input",function(){DRW.curv=+this.value;var L2=DL(),l=L2[L2.length-1];if(l&&(l.k==="q"||l.k==="qa")){l.q=DRW.curv/100;drwChanged()}paint()});
-  function open(){if(!stream)return;if(!CFG.draw){CFG.draw=1;saveCfg();drwChanged()}DRW.open=true;DRW.ed="t";$("drw").classList.add("on");$("dst").classList.toggle("mir",MI());
+  function open(){if(!stream)return;if(!CFG.draw){CFG.draw=1;saveCfg();drwChanged()}DRW.open=true;DRW.ed=c2One()?"i":"t";$("drw").classList.add("on");$("dst").classList.toggle("mir",MI());
     var v=$("drv");v.srcObject=drwSrc();v.style.transform=ZD>1.001?"scale("+ZD+")":"";v.play().catch(function(){});v.onloadedmetadata=function(){if(v.videoWidth&&!C2.use){vw=v.videoWidth;vh=v.videoHeight;if(running)info()}drwChanged();paint()};v.onresize=paint;ui();setTimeout(paint,50)}
   function close(){DRW.open=false;DRW.cur=null;$("drw").classList.remove("on");var v=$("drv");try{v.srcObject=null}catch(e){}}
   window.addEventListener("resize",function(){if(DRW.open)paint()});
@@ -3110,27 +3115,34 @@ function c2Tick(){var rv=C2.rv,now=performance.now();if(rv&&rv.videoWidth&&rv.cu
   if(live&&ppcI&&now-C2.st>2000){C2.st=now;ppcI.getStats().then(function(r){var rtt=0,jb=0;r.forEach(function(x){if(x.type==="candidate-pair"&&x.state==="succeeded"&&x.currentRoundTripTime)rtt=x.currentRoundTripTime;if(x.type==="inbound-rtp"&&x.kind==="video"&&x.jitterBufferEmittedCount)jb=x.jitterBufferDelay/x.jitterBufferEmittedCount});
     C2.rtt=rtt;C2.jb=jb;var a=Math.max(0,Math.min(400,Math.round(rtt*500+jb*1000+40)));C2.auto=C2.auto?Math.round(C2.auto*.7+a*.3):a;c2Msg()}).catch(function(){})}
   c2Msg()}
-function c2Msg(){var e=$("c2stat");if(!e)return;var o=$("o-c2o");if(o)o.textContent=(CFG.c2o>0?"+":"")+(+CFG.c2o||0)+" MS";
+function c2Msg(){var e=$("c2stat");if(!e)return;var sy=$("c2sync");if(sy)sy.hidden=CFG.c2m===1;var o=$("o-c2o");if(o)o.textContent=(CFG.c2o>0?"+":"")+(+CFG.c2o||0)+" MS";
   var t;if(!CFG.c2)t="OFF";else if(!mainChan||!mainChan.dc||mainChan.dc.readyState!=="open")t="NOT READY: PAIR THE IPHONE FIRST (REMOTE TAB, DIRECT PAIRING).";
   else if(!C2.live)t="WAITING FOR THE IPHONE CAMERA... KEEP THE IPHONE APP OPEN WITH ITS SCREEN ON.";
+  else if(CFG.c2m===1)t="IPHONE CAMERA CONNECTED"+(C2.rv?" ("+C2.rv.videoWidth+"X"+C2.rv.videoHeight+")":"")+". THE TABLET SHOWS AND RECORDS ONLY THE IPHONE PICTURE"+(running?".":". IT STARTS AFTER YOU PRESS START.");
   else t="IPHONE CAMERA CONNECTED"+(C2.rv?" ("+C2.rv.videoWidth+"X"+C2.rv.videoHeight+")":"")+". MEASURED DELAY ABOUT "+C2.auto+" MS"+(CFG.c2a!==0?" (AUTO)":"")+". APPLIED: "+(c2Off()>0?"TABLET PICTURE DELAYED BY "+c2Off()+" MS":(c2Off()<0?"IPHONE PICTURE DELAYED BY "+(-c2Off())+" MS":"NO CORRECTION"))+(running?"":". THE SECOND ANGLE IS RECORDED AFTER YOU PRESS START.");
   e.textContent=t}
 function c2Apply(){var use=c2Want()&&C2.live;
   if(use){if(!C2.cv){C2.cv=document.createElement("canvas");C2.cv.width=C2W*2;C2.cv.height=C2H;C2.cx=C2.cv.getContext("2d");C2.s=C2.cv.captureStream(30)}
+    var sz=c2Size();
     if(!C2.lv){var l=document.createElement("video");l.muted=true;l.setAttribute("playsinline","");l.autoplay=true;l.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none";document.body.appendChild(l);C2.lv=l}
-    vw=C2W*2;vh=C2H;if(!C2.run){C2.run=true;c2Loop()}}
+    vw=sz[0];vh=sz[1];if(!C2.run){C2.run=true;c2Loop()}}
   else{C2.run=false;if(stream&&stream.getVideoTracks()[0]){var st=stream.getVideoTracks()[0].getSettings();vw=st.width||1280;vh=st.height||720}}
   C2.use=use;
   if(BUF.v){var bs=use?C2.s:stream;if(bs&&BUF.v.srcObject!==bs){BUF.v.srcObject=bs;BUF.v.play().catch(function(){})}}
   if(M1&&M1.el)M1.el.classList.toggle("mir",!use&&CFG.cam==="user");
   tiles.forEach(function(t){var src=use?C2.s:stream;if(t.tl.srcObject!==src){t.tl.srcObject=src;t.tl.play().catch(function(){})}t.el.classList.toggle("mir",!use&&!!CFG.mirror)});
   if(running){layout();info()}c2Msg()}
+function c2One(){return CFG.c2m===1&&C2.use}
+function c2Size(){var o=CFG.c2m===1,w=o?1280:C2W*2,h=o?720:C2H;if(C2.cv.width!==w||C2.cv.height!==h){C2.cv.width=w;C2.cv.height=h}return[w,h]}
 function c2Fit(x,v,dx){var w=v.videoWidth||v.width,h=v.videoHeight||v.height;if(!w)return;var k=Math.min(C2W/w,C2H/h),dw=w*k,dh=h*k;x.drawImage(v,dx+(C2W-dw)/2,(C2H-dh)/2,dw,dh)}
 function c2Side(i,v,delay,now){var R=C2.ring[i];if(!v||!v.videoWidth)return null;if(delay<=0){R.length=0;return v}
   var e=R.length>=24?R.shift():{c:document.createElement("canvas"),t:0};if(e.c.width!==C2W){e.c.width=C2W;e.c.height=C2H}
   var x=e.c.getContext("2d");x.clearRect(0,0,C2W,C2H);c2Fit(x,v,0);e.t=now;R.push(e);var p=R[0];for(var k=0;k<R.length;k++)if(R[k].t<=now-delay)p=R[k];return p.c}
 function c2Loop(){if(!C2.run)return;requestAnimationFrame(c2Loop);var now=performance.now();if(now-C2.lt<28)return;C2.lt=now;
   var lv=C2.lv;if(stream&&lv.srcObject!==stream){lv.srcObject=stream;lv.play().catch(function(){})}
+  if(CFG.c2m===1){var cx1=C2.cx,W1=C2.cv.width,H1=C2.cv.height,r1=C2.rv;cx1.fillStyle="#000";cx1.fillRect(0,0,W1,H1);
+    if(r1&&r1.videoWidth){var k1=Math.min(W1/r1.videoWidth,H1/r1.videoHeight),dw1=r1.videoWidth*k1,dh1=r1.videoHeight*k1;cx1.drawImage(r1,(W1-dw1)/2,(H1-dh1)/2,dw1,dh1)}
+    if(CFG.mode===2&&CFG.draw&&DRW.r.length)drwBoth(cx1,{x:0,y:0,w:W1,h:H1});return}
   var off=c2Off(),cx=C2.cx;cx.fillStyle="#000";cx.fillRect(0,0,C2W*2,C2H);
   var a=c2Side(0,lv,off>0?off:0,now),b=c2Side(1,C2.rv,off<0?-off:0,now);
   if(a)a.videoWidth!==undefined?c2Fit(cx,a,0):cx.drawImage(a,0,0);if(b)b.videoWidth!==undefined?c2Fit(cx,b,C2W):cx.drawImage(b,C2W,0);if(CFG.mode===2&&CFG.draw&&(DRW.s.length||DRW.r.length))drwBoth(cx,{x:0,y:0,w:C2W*2,h:C2H})}
@@ -3251,8 +3263,8 @@ var Q=function(n,a,b,c){return n===1?a:(n>=2&&n<=4?b:c)};
 var DP=[
 ["NOT READY: PAIR THE IPHONE FIRST (REMOTE TAB, DIRECT PAIRING).","NEPŘIPRAVENO: NEJDŘÍV SPÁRUJ IPHONE (ZÁLOŽKA OVLADAČ, PŘÍMÉ PÁROVÁNÍ)."],["WORKS ONLY IN MODE 2.","FUNGUJE JEN V REŽIMU 2."],["WAITING FOR THE IPHONE CAMERA... KEEP THE IPHONE APP OPEN WITH ITS SCREEN ON.","ČEKÁM NA KAMERU IPHONU... NECH NA IPHONU OTEVŘENOU APLIKACI SE ZAPNUTOU OBRAZOVKOU."],
 ["STARTING THE SECOND CAMERA...","SPOUŠTÍM DRUHOU KAMERU..."],["SECOND CAMERA IS ON - THE IPAD SEES THIS PICTURE. KEEP THIS SCREEN ON AND THE APP OPEN.","DRUHÁ KAMERA JE ZAPNUTÁ - IPAD VIDÍ TENTO OBRAZ. NECH OBRAZOVKU ZAPNUTOU A APLIKACI OTEVŘENOU."],
-["SECOND CAMERA (IPHONE) - TEST","DRUHÁ KAMERA (IPHONE) - TEST"],["RECORD A SECOND ANGLE WITH THE PAIRED IPHONE (ALL MODES, DIRECT PAIRING)","NATÁČET DRUHÝ ÚHEL SPÁROVANÝM IPHONEM (VŠECHNY REŽIMY, PŘÍMÉ PÁROVÁNÍ)"],["AUTOMATIC SYNCHRONISATION","AUTOMATICKÁ SYNCHRONIZACE"],["FINE TUNING (MS) - MINUS = THE IPHONE PICTURE IS DELAYED MORE","JEMNÉ DOLADĚNÍ (MS) - MÍNUS = OBRAZ Z IPHONU SE ZPOZDÍ VÍC"],
-["BOTH ANGLES ARE RECORDED INTO ONE VIDEO, SIDE BY SIDE (LEFT TABLET, RIGHT IPHONE). PAIR THE IPHONE FIRST ON THE REMOTE TAB. THE IPHONE MUST KEEP ITS SCREEN ON.","OBA ÚHLY SE NAHRÁVAJÍ DO JEDNOHO VIDEA VEDLE SEBE (VLEVO TABLET, VPRAVO IPHONE). NEJDŘÍV SPÁRUJ IPHONE NA ZÁLOŽCE OVLADAČ. IPHONE MUSÍ MÍT ZAPNUTOU OBRAZOVKU."],
+["SECOND CAMERA (IPHONE) - TEST","DRUHÁ KAMERA (IPHONE) - TEST"],["RECORD A SECOND ANGLE WITH THE PAIRED IPHONE (ALL MODES, DIRECT PAIRING)","NATÁČET DRUHÝ ÚHEL SPÁROVANÝM IPHONEM (VŠECHNY REŽIMY, PŘÍMÉ PÁROVÁNÍ)"],["AUTOMATIC SYNCHRONISATION","AUTOMATICKÁ SYNCHRONIZACE"],["WHAT THE TABLET SHOWS AND RECORDS","CO TABLET ZOBRAZUJE A NAHRÁVÁ"],["BOTH SIDE BY SIDE","OBA VEDLE SEBE"],["IPHONE ONLY","JEN IPHONE"],["FINE TUNING (MS) - MINUS = THE IPHONE PICTURE IS DELAYED MORE","JEMNÉ DOLADĚNÍ (MS) - MÍNUS = OBRAZ Z IPHONU SE ZPOZDÍ VÍC"],
+["BOTH SIDE BY SIDE: BOTH ANGLES ARE RECORDED INTO ONE VIDEO (LEFT TABLET, RIGHT IPHONE). IPHONE ONLY: THE TABLET SHOWS AND RECORDS (ALSO THE CLIPS) ONLY THE PICTURE FROM THE IPHONE. CHANGE IT BEFORE PRESSING START. PAIR THE IPHONE FIRST ON THE REMOTE TAB. THE IPHONE MUST KEEP ITS SCREEN ON.","OBA VEDLE SEBE: OBA ÚHLY SE NAHRÁVAJÍ DO JEDNOHO VIDEA (VLEVO TABLET, VPRAVO IPHONE). JEN IPHONE: TABLET UKAZUJE A NAHRÁVÁ (I KLIPY) POUZE OBRAZ Z IPHONU. MĚŇ PŘED KLEPNUTÍM NA START. NEJDŘÍV SPÁRUJ IPHONE NA ZÁLOŽCE OVLADAČ. IPHONE MUSÍ MÍT ZAPNUTOU OBRAZOVKU."],
 ["DELAYED VIDEO","ZPOŽDĚNÉ VIDEO"],["SETUP","NASTAVENÍ"],["CLIPS","KLIPY"],["REMOTE (IPHONE)","OVLADAČ (IPHONE)"],["MODE","REŽIM"],["MODE 1","REŽIM 1"],
 ["1 · DELAYED VIDEO","1 · ZPOŽDĚNÉ VIDEO"],["2 · SELECT INDIVIDUALS IN ADVANCE","2 · VÝBĚR OSOB PŘEDEM"],["3 · REPLAY AFTER THE ACTION","3 · OPAKOVÁNÍ PO AKCI"],
 ["RECORDING","NAHRÁVÁNÍ"],["WHO IS IN THE PICTURE","KDO JE V OBRAZE"],["SAVED TEAM","ULOŽENÉ DRUŽSTVO"],["NO TEAM (NUMBERS)","BEZ DRUŽSTVA (ČÍSLA)"],["TEAM","DRUŽSTVO"],["✎ EDIT TEAMS","✎ UPRAVIT DRUŽSTVA"],
@@ -3331,6 +3343,7 @@ var R=[
 [/^SAVING FAILED \((.*)\)\. USE THE DOWNLOAD FILE BUTTON\.$/,function(m){return"ULOŽENÍ SELHALO ("+m[1]+"). POUŽIJ TLAČÍTKO STÁHNOUT SOUBOR."}],
 [/^THIS FILE CAN NOT BE SHARED \((.*)\)\. USE THE DOWNLOAD FILE BUTTON\.$/,function(m){return"TENTO SOUBOR NELZE SDÍLET ("+m[1]+"). POUŽIJ TLAČÍTKO STÁHNOUT SOUBOR."}],
 [/^ZOOM (.+?)( \(DIGITAL\))?$/,function(m){return"ZOOM "+m[1]+(m[2]?" (DIGITÁLNÍ)":"")}],
+[/^IPHONE CAMERA CONNECTED( \((\d+X\d+)\))?\. THE TABLET SHOWS AND RECORDS ONLY THE IPHONE PICTURE(\. IT STARTS AFTER YOU PRESS START\.|\.)$/,function(m){return"KAMERA IPHONU PŘIPOJENA"+(m[1]||"")+". TABLET UKAZUJE A NAHRÁVÁ JEN OBRAZ Z IPHONU"+(m[3].length>1?". ZAČNE PO KLEPNUTÍ NA START.":".")}],
 [/^IPHONE CAMERA CONNECTED( \((\d+X\d+)\))?\. MEASURED DELAY ABOUT (\d+) MS( \(AUTO\))?\. APPLIED: (NO CORRECTION|TABLET PICTURE DELAYED BY (\d+) MS|IPHONE PICTURE DELAYED BY (\d+) MS)(\. THE SECOND ANGLE IS RECORDED AFTER YOU PRESS START\.)?$/,function(m){return"KAMERA IPHONU PŘIPOJENA"+(m[1]||"")+". ZMĚŘENÉ ZPOŽDĚNÍ ASI "+m[3]+" MS"+(m[4]?" (AUTO)":"")+". POUŽITO: "+(m[6]?"OBRAZ TABLETU ZPOŽDĚN O "+m[6]+" MS":m[7]?"OBRAZ IPHONU ZPOŽDĚN O "+m[7]+" MS":"BEZ KOREKCE")+(m[8]?". DRUHÝ ÚHEL SE NAHRAJE PO KLEPNUTÍ NA START.":"")}],
 [/^CAMERA ERROR: (.*)\. ALLOW CAMERA ACCESS\.$/,function(m){return"CHYBA KAMERY: "+m[1]+". POVOL PŘÍSTUP KE KAMEŘE."}],
 [/^DELAYED VIDEO (\d+) S$/,function(m){return"ZPOŽDĚNÉ VIDEO "+m[1]+" S"}],[/^REPLAY LAST (\d+) S$/,function(m){return"OPAKOVÁNÍ POSLEDNÍCH "+m[1]+" S"}],
